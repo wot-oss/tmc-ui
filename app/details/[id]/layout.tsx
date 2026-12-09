@@ -46,11 +46,16 @@ export async function generateStaticParams(): Promise<{ id: string }[]> {
       INVENTORY_FILENAME,
     );
     // Netlify builds rename `.tmc` to `_tmc` before `next build` (see netlify.toml).
-    const fallbackPath = catalogPath.replace(`${path.sep}.tmc${path.sep}`, `${path.sep}_tmc${path.sep}`);
-    const catalogFile = await readFile(catalogPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return readFile(fallbackPath, 'utf8');
-      throw error;
-    });
+    const fallbackPath = catalogPath.replace(
+      `${path.sep}.tmc${path.sep}`,
+      `${path.sep}_tmc${path.sep}`,
+    );
+    const catalogFile = await readFile(catalogPath, 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return readFile(fallbackPath, 'utf8');
+        throw error;
+      },
+    );
     const catalog = JSON.parse(catalogFile) as {
       data: InventoryItem[];
     };
