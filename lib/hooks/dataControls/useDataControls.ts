@@ -25,35 +25,6 @@ import { DEFAULT_PAGE_SIZE } from '../pagination/paginationTypes';
 
 const SEARCH_DEBOUNCE_MS = 800;
 
-function parseUrlDataControls(urlSearch: string): NextDataControls {
-  const params = new URLSearchParams(urlSearch);
-  const controls: NextDataControls = {};
-
-  const search = params.get('search');
-  if (search) controls.search = search;
-
-  const changedSince = params.get('changedSince');
-  if (changedSince && /^\d{4}-\d{2}-\d{2}$/.test(changedSince)) {
-    controls.changedSince = changedSince;
-  }
-
-  const page = Number(params.get('page'));
-  if (Number.isInteger(page) && page > 1) controls.pageNumber = page;
-
-  const filters: Filters = { ...EMPTY_FILTERS };
-  let hasFilters = false;
-  for (const key of allFilterKeys) {
-    if (key === 'changedSince') continue;
-    const values = params.getAll(key).filter(Boolean);
-    if (!values.length) continue;
-    filters[key] = values.map((value) => ({ value, checked: true }));
-    hasFilters = true;
-  }
-  if (hasFilters) controls.filters = filters;
-
-  return controls;
-}
-
 export function useDataControls({
   baseInventory,
   setBaseInventory,
@@ -138,6 +109,7 @@ export function useDataControls({
 
   const applyDataControls = useCallback(
     async ({ nextDataControls }: ApplyDataControlsParams) => {
+      // On page number change only in client mode, update the page number and return early to avoid unnecessary processing
       if (
         !process.env.TMC_SERVER_URL &&
         !isInitialInventoryLoad.current &&
@@ -147,8 +119,11 @@ export function useDataControls({
         setPageNumber(nextDataControls.pageNumber);
         return;
       }
+
       // This run already includes the latest search query
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+      // If page number is not specified, calculate it based on the page size and first visible item index
       if (nextDataControls.pageNumber === undefined) {
         const nextPageSize = nextDataControls.pageSize;
         const isPageSizeOnlyChange =
@@ -385,11 +360,11 @@ export function useDataControls({
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       if (!query) {
         void applyDataControlsRef.current({ nextDataControls: { search: query } });
-        return;
+      } else {
+        searchDebounceRef.current = setTimeout(() => {
+          void applyDataControlsRef.current({ nextDataControls: { search: query } });
+        }, SEARCH_DEBOUNCE_MS);
       }
-      searchDebounceRef.current = setTimeout(() => {
-        void applyDataControlsRef.current({ nextDataControls: { search: query } });
-      }, SEARCH_DEBOUNCE_MS);
     },
     [setSearchQuery],
   );
@@ -511,4 +486,33 @@ export function useDataControls({
     totalPages,
     paginatedItems,
   };
+}
+
+function parseUrlDataControls(urlSearch: string): NextDataControls {
+  const params = new URLSearchParams(urlSearch);
+  const controls: NextDataControls = {};
+
+  const search = params.get('search');
+  if (search) controls.search = search;
+
+  const changedSince = params.get('changedSince');
+  if (changedSince && /^\d{4}-\d{2}-\d{2}$/.test(changedSince)) {
+    controls.changedSince = changedSince;
+  }
+
+  const page = Number(params.get('page'));
+  if (Number.isInteger(page) && page > 1) controls.pageNumber = page;
+
+  const filters: Filters = { ...EMPTY_FILTERS };
+  let hasFilters = false;
+  for (const key of allFilterKeys) {
+    if (key === 'changedSince') continue;
+    const values = params.getAll(key).filter(Boolean);
+    if (!values.length) continue;
+    filters[key] = values.map((value) => ({ value, checked: true }));
+    hasFilters = true;
+  }
+  if (hasFilters) controls.filters = filters;
+
+  return controls;
 }
