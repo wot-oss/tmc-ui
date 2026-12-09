@@ -44,7 +44,11 @@ test.describe('inventory (server mode)', () => {
     await cards(page).first().getByRole('link').click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Lightall' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Properties/ })).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Thing Model definition' })
+        .getByRole('heading', { level: 3, name: 'status' }),
+    ).toBeVisible();
     const thingModelRequest = tmc.requests.find(({ url }) =>
       url.pathname.startsWith('/thing-models/'),
     );

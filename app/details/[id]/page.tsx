@@ -3,17 +3,16 @@ import Dropdown from '@/app/_components/base/Dropdown';
 import Loader from '@/app/_components/base/Loader';
 import { fetchTmContentFromServer } from '@/lib/services/apiData';
 import { fetchLocalThingModel } from '@/lib/services/localData';
-import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
+import { TDViewer, type TDViewerProps } from '@bobur_2/td-viewer';
+import '@bobur_2/td-viewer/style.css';
 import {
   ArrowLeftIcon,
   ArrowsPointingOutIcon,
   ShareIcon,
   CodeBracketIcon,
-  PlusIcon,
-  MinusIcon,
 } from '@heroicons/react/20/solid';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ErrorUI } from '@/app/_components/error/ErrorUI';
@@ -23,6 +22,7 @@ import Button from '@/app/_components/base/Button';
 import { TmJsonModal } from './_components/TmJsonModal';
 import ShareModal from './_components/ShareModal';
 import { buildDetailsId, buildDetailsPath, decodeDetailsId } from '@/lib/utils/details';
+import styles from './tdViewer.module.css';
 
 // TODO: create a loading component that shows the loader only after 1-2 seconds to avoid UI flash
 export default function Details() {
@@ -84,16 +84,6 @@ export default function Details() {
         value: version.version.model,
       };
     }) ?? [];
-
-  const sections = useMemo(
-    () =>
-      [
-        { name: 'Properties', items: Object.keys(TM?.properties ?? {}) },
-        { name: 'Actions', items: Object.keys(TM?.actions ?? {}) },
-        { name: 'Events', items: Object.keys(TM?.events ?? {}) },
-      ].filter((section) => section.items.length > 0),
-    [TM?.actions, TM?.events, TM?.properties],
-  );
 
   if (error)
     return (
@@ -287,55 +277,13 @@ export default function Details() {
                 </div>
               </dl>
             </section>
-            {sections.length > 0 && (
-              <section aria-labelledby="details-heading" className="mt-9">
-                <h2 id="details-heading" className="text-text-primary mb-4 text-lg font-semibold">
-                  Interactions
-                </h2>
-                <div className="divide-border-subtle border-border-subtle divide-y border-y">
-                  {sections.map((detail) => (
-                    <Disclosure key={detail.name} as="div" className="group">
-                      <h3>
-                        <DisclosureButton className="group hover:bg-surface-input-hover focus-visible:outline-focus-ring relative flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus-visible:outline-2">
-                          <span className="group-data-open:text-interactive-accent text-text-primary text-sm font-medium">
-                            {detail.name}
-                          </span>
-                          <span className="text-text-secondary ml-auto text-sm tabular-nums">
-                            {detail.items.length}
-                          </span>
-                          <span className="flex items-center">
-                            <PlusIcon
-                              aria-hidden="true"
-                              className="text-icon-brand group-hover:text-interactive-hover block h-6 w-6 group-data-open:hidden"
-                            />
-                            <MinusIcon
-                              aria-hidden="true"
-                              className="text-icon-brand group-hover:text-interactive-hover hidden h-6 w-6 group-data-open:block"
-                            />
-                          </span>
-                        </DisclosureButton>
-                      </h3>
-                      <DisclosurePanel className="pb-6">
-                        <ul
-                          role="list"
-                          className="text-text-primary marker:text-text-marker list-disc space-y-1 pl-5 text-sm"
-                        >
-                          {detail.items.map((d) => (
-                            <li key={d} className="pl-2 wrap-break-word">
-                              {d}
-                            </li>
-                          ))}
-                        </ul>
-                      </DisclosurePanel>
-                    </Disclosure>
-                  ))}
-                </div>
-              </section>
-            )}
           </div>
         </div>
+        <section aria-label="Thing Model definition" className="mt-9 min-w-0">
+          <TDViewer key={id} td={TM.modelDocument as TDViewerProps['td']} className={styles.viewer} />
+        </section>
       </main>
-      <TmJsonModal isOpen={isTmJsonOpen} setIsOpen={setTmJsonOpen} TM={TM} />
+      <TmJsonModal isOpen={isTmJsonOpen} setIsOpen={setTmJsonOpen} TM={TM.modelDocument} />
       {shareUrl !== null && (
         <ShareModal url={shareUrl} version={TM.version?.model} onClose={() => setShareUrl(null)} />
       )}

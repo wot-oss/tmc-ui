@@ -1,5 +1,5 @@
 import Button from '@/app/_components/base/Button';
-import { type DetailedInventoryItem } from '@/app/_components/inventory/types';
+import type { ThingModelDocument } from '@/app/_components/inventory/types';
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
 import {
   ArrowTopRightOnSquareIcon,
@@ -13,7 +13,7 @@ import 'prismjs/components/prism-json';
 import OpenWithModal from './OpenWithModal';
 
 interface TmViewerProps {
-  TM: DetailedInventoryItem;
+  TM: ThingModelDocument;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
 }

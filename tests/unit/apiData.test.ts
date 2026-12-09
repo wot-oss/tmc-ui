@@ -188,7 +188,10 @@ describe('fetchTmContentFromServer', () => {
         ),
     );
 
-    await expect(fetchTmContentFromServer(ID)).resolves.toEqual({ title: 'TM' });
+    await expect(fetchTmContentFromServer(ID)).resolves.toEqual({
+      title: 'TM',
+      modelDocument: { title: 'TM' },
+    });
   });
 
   it('throws when a request fails', async () => {

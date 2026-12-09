@@ -31,22 +31,32 @@ describe('details page in client mode', () => {
     expect(value('Manufacturer Part Number')).toBe('lightall');
     expect(value('Latest version')).toBe('2.0.1');
     expect(value('Last changed')).toContain('2024');
-    expect(screen.getByRole('button', { name: /Properties\s*1/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Actions\s*1/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Events/ })).toBeNull();
+    const definition = screen.getByRole('region', { name: 'Thing Model definition' });
+    expect(
+      within(definition)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['status', 'toggle']);
+    expect(definition.querySelector('#property-status')).not.toBeNull();
+    expect(definition.querySelector('#action-toggle')).not.toBeNull();
+    expect(definition.querySelector('[id^="event-"]')).toBeNull();
     expect(
       fetchMock.mock.calls.some(([url]) => url === `/catalog-repos/${REPO}/${latest.tmID}`),
     ).toBe(true);
   });
 
-  it('expands an interaction section', async () => {
+  it('expands an interaction', async () => {
     const user = userEvent.setup();
     stubCatalog();
     openDetails(latestId);
 
-    await user.click(await screen.findByRole('button', { name: /Properties/ }));
+    const status = await screen.findByRole('heading', { level: 3, name: 'status' });
+    const interaction = status.closest('details')!;
+    expect(interaction).not.toHaveAttribute('open');
 
-    expect(screen.getByText('status')).toBeInTheDocument();
+    await user.click(status);
+
+    expect(interaction).toHaveAttribute('open');
   });
 
   it('switches to another version', async () => {

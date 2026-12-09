@@ -4,7 +4,11 @@ import {
   REPOSITORY_CATALOG_DEFAULT_FOLDER,
   INVENTORY_FILENAME,
 } from '../utils/constants';
-import type { DetailedInventoryItem, InventoryItem } from '@/app/_components/inventory/types';
+import type {
+  DetailedInventoryItem,
+  InventoryItem,
+  ThingModelDocument,
+} from '@/app/_components/inventory/types';
 import { buildDetailsId } from '../utils/details';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
@@ -106,7 +110,7 @@ export async function fetchLocalThingModel(
     });
   }
 
-  const json: unknown = await res.json();
+  const json: ThingModelDocument = await res.json();
   isDevelopment && console.warn('Fetched local Thing Model JSON:', json);
 
   const tmName = item.tmName || item.name;
@@ -130,6 +134,7 @@ export async function fetchLocalThingModel(
   return {
     ...item,
     ...(json as DetailedInventoryItem),
+    modelDocument: json,
     repo: version.repo || item.repo,
     tmName,
     versions: item.versions,

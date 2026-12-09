@@ -1,2 +1,4 @@
 allowBuilds:
   unrs-resolver@1.12.2: true
+minimumReleaseAgeExclude:
+  - '@bobur_2/td-viewer@0.1.0 || 0.1.1'

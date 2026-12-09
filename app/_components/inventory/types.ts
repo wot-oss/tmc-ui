@@ -50,4 +50,7 @@ export type InventoryItem = {
   };
 };
 
-export type DetailedInventoryItem = ThingDescription & InventoryItem;
+export type ThingModelDocument = Record<string, unknown> & { id?: string; title?: string };
+
+export type DetailedInventoryItem = ThingDescription &
+  InventoryItem & { modelDocument: ThingModelDocument };

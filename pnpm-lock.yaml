@@ -208,6 +208,9 @@ importers:
 
   .:
     dependencies:
+      '@bobur_2/td-viewer':
+        specifier: 0.1.1
+        version: 0.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@headlessui/react':
         specifier: ^2.2.9
         version: 2.2.10(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -438,6 +441,12 @@ packages:
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
+
+  '@bobur_2/td-viewer@0.1.1':
+    resolution: {integrity: sha512-R/7KcMUnqwWXHXdB4lvAa532+BktLbO5PDOiqybLSHYbm/N10KtWXzWR15wLEuBCe7soz8AQEXxUxseUt5/D3g==}
+    peerDependencies:
+      react: ^18.2.0
+      react-dom: ^18.2.0
 
   '@bramus/specificity@2.4.2':
     resolution: {integrity: sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==}
@@ -3224,6 +3233,9 @@ packages:
   wot-thing-description-types@1.1.0-12-March-2025:
     resolution: {integrity: sha512-BRRW4uBATljCPqCbpzNhgY2HFXz8Llh7mAJmjkVimxizOPq8bkmlm0Op/Yv8l7pNQ1GaoBtYwn2BQQjhcQCadA==}
 
+  wot-thing-model-types@1.1.0-12-March-2025:
+    resolution: {integrity: sha512-YqCLluIONdr9m8p8euVqSrVFlyROWVhrI2CVZHGuGJfpm56xU2jtT4yFiZHumrnjKKwp0QfErX0YLB1uxdPNGg==}
+
   wot-typescript-definitions@0.8.0:
     resolution: {integrity: sha512-dFmnozPeqM0BI2O3oEQvxqRZt0Ms9PumwlfSNMkzRMfQ2RZQVQeOgTntNtRMccmIuDxkDF3h8v2Gky6xew7dug==}
 
@@ -3391,6 +3403,13 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.7
 
   '@bcoe/v8-coverage@1.0.2': {}
+
+  '@bobur_2/td-viewer@0.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      wot-thing-description-types: 1.1.0-12-March-2025
+      wot-thing-model-types: 1.1.0-12-March-2025
 
   '@bramus/specificity@2.4.2':
     dependencies:
@@ -6223,6 +6242,8 @@ snapshots:
   word-wrap@1.2.5: {}
 
   wot-thing-description-types@1.1.0-12-March-2025: {}
+
+  wot-thing-model-types@1.1.0-12-March-2025: {}
 
   wot-typescript-definitions@0.8.0:
     dependencies:

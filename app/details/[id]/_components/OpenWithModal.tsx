@@ -6,14 +6,14 @@ import {
   XMarkIcon,
 } from '@heroicons/react/20/solid';
 import React, { useEffect, useRef, useState } from 'react';
-import type { ThingDescription } from 'wot-typescript-definitions';
+import type { ThingModelDocument } from '@/app/_components/inventory/types';
 import Button from '../../../_components/base/Button';
 
 type ItemStatus = 'idle' | 'opening' | 'error' | 'sent';
 
 interface OpenWithModalProps {
   open: boolean;
-  TM: ThingDescription | null;
+  TM: ThingModelDocument;
   onClose: () => void;
 }
 

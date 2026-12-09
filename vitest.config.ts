@@ -5,6 +5,8 @@ const isCI = !!process.env.CI;
 
 export default defineConfig({
   plugins: [react()],
+  // Inline config stops Vite from loading the project's PostCSS/Tailwind setup for imported CSS
+  css: { postcss: {} },
   resolve: {
     alias: [{ find: /^@\//, replacement: `${import.meta.dirname.replaceAll('\\', '/')}/` }],
   },

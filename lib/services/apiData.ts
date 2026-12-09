@@ -217,14 +217,16 @@ export async function fetchTmContentFromServer(
     const { data: tmNameNAttachmentsArray } = await tmNameNAttachmentsRes.json();
     const tmContent = await tmContentRes.json();
 
-    if (!tmNameNAttachmentsArray || tmNameNAttachmentsArray.length === 0) return tmContent;
-
-    const tmNameNAttachments = tmNameNAttachmentsArray[0];
-    tmContent.tmName = tmNameNAttachments.tmName;
-    tmContent.attachments = tmNameNAttachments.attachments;
-    tmContent.versions = tmNameNAttachments.versions;
-
-    return tmContent;
+    const tmNameNAttachments = tmNameNAttachmentsArray?.[0];
+    return {
+      ...tmContent,
+      ...(tmNameNAttachments && {
+        tmName: tmNameNAttachments.tmName,
+        attachments: tmNameNAttachments.attachments,
+        versions: tmNameNAttachments.versions,
+      }),
+      modelDocument: tmContent,
+    };
   } catch (err: unknown) {
     throw new Error(err instanceof Error ? err.message : 'Failed to load thing model');
   }

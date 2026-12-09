@@ -45,7 +45,13 @@ export async function generateStaticParams(): Promise<{ id: string }[]> {
       REPOSITORY_CATALOG_DEFAULT_FOLDER,
       INVENTORY_FILENAME,
     );
-    const catalog = JSON.parse(await readFile(catalogPath, 'utf8')) as {
+    // Netlify builds rename `.tmc` to `_tmc` before `next build` (see netlify.toml).
+    const fallbackPath = catalogPath.replace(`${path.sep}.tmc${path.sep}`, `${path.sep}_tmc${path.sep}`);
+    const catalogFile = await readFile(catalogPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return readFile(fallbackPath, 'utf8');
+      throw error;
+    });
+    const catalog = JSON.parse(catalogFile) as {
       data: InventoryItem[];
     };
     inventory = catalog.data;
