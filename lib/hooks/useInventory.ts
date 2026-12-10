@@ -12,7 +12,6 @@ export function useInventory() {
 
   /* Inventory */
   // Client Mode: All inventory items fetched during load
-  // Server Mode: The first page of the inventory
   const [baseInventory, setBaseInventory] = useState<InventoryItem[]>([]);
   // Inventory count of all the items
   const [totalInventoryCount, setTotalInventoryCount] = useState(0);

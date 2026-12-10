@@ -140,11 +140,14 @@ export function useDataControls({
             : 1,
         };
       }
+
       debug('Setting inventory to loading');
       setIsInventoryLoading(true);
       setInventoryError(null);
+
       debug('Applying data controls with next options:', nextDataControls);
       debug('Updating state for data controls');
+      // Update the state for each data control based on the next values
       (Object.keys(nextDataControls) as DataControlType[]).forEach((key) => {
         const [, setState] = dataControlToStateMap[key];
         setState(nextDataControls[key]);
@@ -159,15 +162,19 @@ export function useDataControls({
         pageSize: nextDataControls.pageSize ?? pageSize,
       };
 
+      // Update the controller
       abortSignalRef.current.abort();
       const controller = new AbortController();
       abortSignalRef.current = controller;
+
+      // Start search progress if there is a search query
       searchQuery.trim() && setSearchProgress(80);
+
       try {
         let nextFilteredInventory: InventoryItem[];
         let nextFilteredInventoryCount: number;
+        //Server Filtering
         if (process.env.TMC_SERVER_URL) {
-          //Server Filtering
           debug('Applying server filters');
           const hasSearchDataControl = nextDataControlValues.search.length > 0;
           const apiFilters = {
@@ -178,6 +185,24 @@ export function useDataControls({
           };
           const hasFilterControls = Object.keys(apiFilters).length > 0;
           const isSearchNFilter = hasSearchDataControl && hasFilterControls;
+
+          // If this is the initial load, fetch the unfiltered inventory to get the total count first
+          if (isInitialInventoryLoad.current) {
+            debug('Initial load with data controls, fetching unfiltered inventory first');
+            const baseInventory = await fetchApiDataInventory(process.env.API_BASE, {
+              signal: controller.signal,
+              authorizationHeader,
+            });
+            if (controller.signal.aborted) return;
+            debug('Setting total inventory count: ', baseInventory.meta.page.totalElements);
+            setTotalInventoryCount(baseInventory.meta.page.totalElements);
+            isInitialInventoryLoad.current = false;
+            if (!(hasSearchDataControl || hasFilterControls)) {
+              setFilteredInventoryPage(baseInventory.data as InventoryItem[]);
+              setTotalFilteredInventoryCount(baseInventory.meta.page.totalElements);
+              return;
+            }
+          }
 
           const [filterResponse, searchResponse] = await Promise.all([
             isInitialInventoryLoad.current || !isSearchNFilter || hasFilterControls
@@ -298,13 +323,6 @@ export function useDataControls({
         if (controller.signal.aborted) return;
         debug('Setting total filtered inventory count:', nextFilteredInventoryCount);
         setTotalFilteredInventoryCount(nextFilteredInventoryCount);
-        if (isInitialInventoryLoad.current) {
-          debug('Initial load complete, setting base inventory');
-          if (process.env.TMC_SERVER_URL) setBaseInventory(nextFilteredInventory);
-          debug('Setting total inventory count: ', nextFilteredInventoryCount);
-          if (process.env.TMC_SERVER_URL) setTotalInventoryCount(nextFilteredInventoryCount);
-          isInitialInventoryLoad.current = false;
-        }
         setFilteredInventoryPage(nextFilteredInventory);
         if (!nextFilteredInventory.length) {
           setInventoryError(
