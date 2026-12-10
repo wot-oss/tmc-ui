@@ -189,10 +189,15 @@ export function useDataControls({
           // If this is the initial load, fetch the unfiltered inventory to get the total count first
           if (isInitialInventoryLoad.current) {
             debug('Initial load with data controls, fetching unfiltered inventory first');
-            const baseInventory = await fetchApiDataInventory(process.env.API_BASE, {
-              signal: controller.signal,
-              authorizationHeader,
-            });
+            const baseInventory = await fetchApiDataInventory(
+              process.env.API_BASE,
+              {
+                signal: controller.signal,
+                authorizationHeader,
+              },
+              nextDataControlValues.pageNumber,
+              nextDataControlValues.pageSize,
+            );
             if (controller.signal.aborted) return;
             debug('Setting total inventory count: ', baseInventory.meta.page.totalElements);
             setTotalInventoryCount(baseInventory.meta.page.totalElements);
@@ -200,6 +205,7 @@ export function useDataControls({
             if (!(hasSearchDataControl || hasFilterControls)) {
               setFilteredInventoryPage(baseInventory.data as InventoryItem[]);
               setTotalFilteredInventoryCount(baseInventory.meta.page.totalElements);
+              if (!baseInventory.data.length) setInventoryError('The inventory is empty');
               return;
             }
           }
@@ -263,6 +269,7 @@ export function useDataControls({
             inventory = response;
             setBaseInventory(inventory);
             setTotalInventoryCount(inventory.length);
+            isInitialInventoryLoad.current = false;
           }
           const selectedFilters: CheckedFilterOptions = nextDataControlValues.filters;
           const query = nextDataControlValues.search.toLowerCase();
