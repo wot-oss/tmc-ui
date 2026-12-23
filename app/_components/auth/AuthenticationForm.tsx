@@ -83,12 +83,8 @@ export function AuthenticationForm({
   const sizeStyles = SIZE_STYLES[size];
 
   useEffect(() => {
-    setTimeout(() => {
-      if (isAutofillBlocked) {
-        setIsAutofillBlocked(false);
-      }
-    }, 100);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const timeout = setTimeout(() => setIsAutofillBlocked(false), 100);
+    return () => clearTimeout(timeout);
   }, []);
 
   return (
