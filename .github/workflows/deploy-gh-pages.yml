@@ -3,7 +3,7 @@ name: Deploy static Next.js site to Pages
 on:
   # Runs on pushes targeting the migration branch
   push:
-    branches: ['refactor/migration-to-nextjs']
+    branches: ['main']
   pull_request:
     branches: ['main']
 

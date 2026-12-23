@@ -3,8 +3,8 @@ import Dropdown from '@/app/_components/base/Dropdown';
 import Loader from '@/app/_components/base/Loader';
 import { fetchTmContentFromServer } from '@/lib/services/apiData';
 import { fetchLocalThingModel } from '@/lib/services/localData';
-import { TDViewer, type TDViewerProps } from '@bobur_2/td-viewer';
-import '@bobur_2/td-viewer/style.css';
+import { TDViewer, type TDViewerProps } from '@editdor/viewer';
+import '@editdor/viewer/style.css';
 import {
   ArrowLeftIcon,
   ArrowsPointingOutIcon,
@@ -280,7 +280,11 @@ export default function Details() {
           </div>
         </div>
         <section aria-label="Thing Model definition" className="mt-9 min-w-0">
-          <TDViewer key={id} td={TM.modelDocument as TDViewerProps['td']} className={styles.viewer} />
+          <TDViewer
+            key={id}
+            td={TM.modelDocument as TDViewerProps['td']}
+            className={styles.viewer}
+          />
         </section>
       </main>
       <TmJsonModal isOpen={isTmJsonOpen} setIsOpen={setTmJsonOpen} TM={TM.modelDocument} />
