@@ -1,11 +1,15 @@
 [build]
-  publish = "out"
+  # The Next.js adapter reads .next and deploys out/ for static exports.
+  publish = ".next"
   # Netlify never uploads dot-prefixed paths, so deploy them as _tmc/_attachments and rewrite below.
   # Keep on one line: CRLF line endings inside the command break bash.
   # Vitest gates the deploy. The Playwright suites run in GitHub/GitLab CI only.
   # Netlify reuses public/catalog-repos across builds, so the previous build's renames are undone first.
   # Unconfigured Deploy Previews use the public example catalog.
   command = '''pnpm run test:run && if [ -z "$TMC_SERVER_URL" ]; then if [ "$CONTEXT" = deploy-preview ] && [ -z "$CATALOG_REPO_URLS" ]; then export CATALOG_REPO_URLS=https://github.com/wot-oss/example-catalog.git; fi && mkdir -p public/catalog-repos && find public/catalog-repos -depth -type d \( -name _tmc -o -name _attachments \) -exec sh -c 'mv "$0" "${0%/_*}/.${0##*/_}"' {} \; && pnpm catalogs-for-ui && find public/catalog-repos -depth -type d \( -name .tmc -o -name .attachments \) -exec sh -c 'mv "$0" "${0%/.*}/_${0##*/.}"' {} \; ; fi && pnpm build'''
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
 
 [[redirects]]
   from = "/catalog-repos/.tmc/*"
