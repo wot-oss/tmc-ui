@@ -1,4 +1,5 @@
 [build]
+  publish = "out"
   # Netlify never uploads dot-prefixed paths, so deploy them as _tmc/_attachments and rewrite below.
   # Keep on one line: CRLF line endings inside the command break bash.
   # Vitest gates the deploy. The Playwright suites run in GitHub/GitLab CI only.
