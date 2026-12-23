@@ -3,7 +3,8 @@
   # Keep on one line: CRLF line endings inside the command break bash.
   # Vitest gates the deploy. The Playwright suites run in GitHub/GitLab CI only.
   # Netlify reuses public/catalog-repos across builds, so the previous build's renames are undone first.
-  command = '''pnpm run test:run && if [ -z "$TMC_SERVER_URL" ]; then mkdir -p public/catalog-repos && find public/catalog-repos -depth -type d \( -name _tmc -o -name _attachments \) -exec sh -c 'mv "$0" "${0%/_*}/.${0##*/_}"' {} \; && pnpm catalogs-for-ui && find public/catalog-repos -depth -type d \( -name .tmc -o -name .attachments \) -exec sh -c 'mv "$0" "${0%/.*}/_${0##*/.}"' {} \; ; fi && pnpm build'''
+  # Unconfigured Deploy Previews use the public example catalog.
+  command = '''pnpm run test:run && if [ -z "$TMC_SERVER_URL" ]; then if [ "$CONTEXT" = deploy-preview ] && [ -z "$CATALOG_REPO_URLS" ]; then export CATALOG_REPO_URLS=https://github.com/wot-oss/example-catalog.git; fi && mkdir -p public/catalog-repos && find public/catalog-repos -depth -type d \( -name _tmc -o -name _attachments \) -exec sh -c 'mv "$0" "${0%/_*}/.${0##*/_}"' {} \; && pnpm catalogs-for-ui && find public/catalog-repos -depth -type d \( -name .tmc -o -name .attachments \) -exec sh -c 'mv "$0" "${0%/.*}/_${0##*/.}"' {} \; ; fi && pnpm build'''
 
 [[redirects]]
   from = "/catalog-repos/.tmc/*"
