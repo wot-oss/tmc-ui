@@ -43,7 +43,8 @@ test.describe('inventory (server mode)', () => {
   test('opens a Thing Model from the TMC server and returns', async ({ page, tmc }) => {
     await cards(page).first().getByRole('link').click();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Lightall' })).toBeVisible();
+    const header = page.locator('main > header');
+    await expect(header.getByRole('heading', { level: 1, name: 'Lightall' })).toBeVisible();
     await expect(
       page
         .getByRole('region', { name: 'Thing Model definition' })

@@ -17,7 +17,8 @@ test.describe('details (client mode, static export)', () => {
     await cards(page).first().getByRole('link').click();
 
     await expect(page).toHaveURL(/\/details\/[^/]+\/?$/);
-    await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
+    const header = page.locator('main > header');
+    await expect(header.getByRole('heading', { level: 1 })).not.toBeEmpty();
     await expect(overviewValue(page, 'Manufacturer')).toHaveText(
       item['schema:manufacturer']['schema:name'],
     );
