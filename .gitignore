@@ -1,5 +1,10 @@
+# Next.js
+.next
+next-env.d.ts
+
 # dependencies
 /node_modules
+/public/catalog-repos
 
 
 */.vscode
@@ -8,6 +13,13 @@
 # production
 /build
 dist
+/out
+
+# tests
+/coverage
+/reports
+/test-results
+/playwright-report
 
 .yarn
 /docs

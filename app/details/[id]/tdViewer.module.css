@@ -1,0 +1,30 @@
+.viewer {
+  --td-viewer-surface: var(--color-surface-panel);
+  --td-viewer-surface-panel: var(--color-surface-panel-hover);
+  --td-viewer-surface-badge: var(--color-surface-panel-active);
+  --td-viewer-surface-tooltip: var(--color-surface-modal);
+  --td-viewer-text: var(--color-text-primary);
+  --td-viewer-text-muted: var(--color-text-secondary);
+  --td-viewer-text-on-badge: var(--color-text-primary);
+  --td-viewer-text-on-accent: var(--color-text-primary);
+  --td-viewer-border: var(--color-border-default);
+  --td-viewer-icon: var(--color-text-secondary);
+  --td-viewer-input-surface: var(--color-surface-input);
+  --td-viewer-input-text: var(--color-text-primary);
+  --td-viewer-input-border: var(--color-border-default);
+  --td-viewer-input-placeholder: var(--color-text-secondary);
+  --td-viewer-input-icon: var(--color-text-secondary);
+  --td-viewer-accent: var(--color-surface-panel-hover);
+  --td-viewer-accent-hover: var(--color-surface-panel-active);
+  --td-viewer-accent-read: var(--color-json-key);
+  --td-viewer-accent-write: var(--color-json-literal);
+  --td-viewer-accent-invoke: var(--color-json-string);
+  --td-viewer-accent-subscribe: var(--color-json-number);
+  --td-viewer-accent-neutral: var(--color-text-secondary);
+  --td-viewer-focus-ring: var(--color-focus-ring);
+
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-panel);
+  overflow-wrap: anywhere;
+}

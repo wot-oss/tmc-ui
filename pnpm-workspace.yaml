@@ -1,0 +1,4 @@
+allowBuilds:
+  unrs-resolver@1.12.2: true
+minimumReleaseAgeExclude:
+  - '@editdor/viewer@0.1.2 || 0.1.3'

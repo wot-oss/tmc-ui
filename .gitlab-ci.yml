@@ -1,0 +1,133 @@
+workflow:
+  name: Deploy static Next.js site to Pages
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "refactor/migration-to-nextjs"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+stages:
+  - test
+  - build
+  - deploy
+
+default:
+  image: node:24.21.0-bookworm
+
+.pnpm-cache: &pnpm-cache
+  key:
+    prefix: linux-node24-pnpm
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - .pnpm-store/
+
+vitest:
+  stage: test
+  cache:
+    - *pnpm-cache
+  script:
+    - corepack enable
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+    - pnpm run test:coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - coverage/
+    reports:
+      junit: reports/vitest-junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+e2e:
+  stage: test
+  parallel:
+    matrix:
+      # static: client mode as a static export; server: Node server with a TMC server and authentication
+      - E2E_MODE: [static, server]
+  cache:
+    - *pnpm-cache
+  script:
+    - corepack enable
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+    - pnpm exec playwright install --with-deps chromium firefox
+    # Set inline so a project-level CATALOG_REPO_URLS cannot change the test data
+    - |
+      if [ "$E2E_MODE" = "static" ]; then
+        CATALOG_REPO_URLS=https://github.com/wot-oss/example-catalog.git pnpm run catalogs-for-ui
+      fi
+    - pnpm run test:e2e:$E2E_MODE
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - playwright-report/
+      - test-results/
+    reports:
+      junit: reports/e2e-*-junit.xml
+
+build:
+  stage: build
+  rules:
+    - when: on_success
+  environment:
+    name: gitlab-pages
+    action: prepare
+  variables:
+    IS_STATIC: 'true'
+  cache:
+    - key:
+        prefix: linux-node24-pnpm
+        files:
+          - pnpm-lock.yaml
+      paths:
+        - .pnpm-store/
+    - key:
+        prefix: linux-node24-nextjs-$CI_PIPELINE_SOURCE-$CI_COMMIT_REF_SLUG
+        files:
+          - pnpm-lock.yaml
+          - next.config.ts
+      paths:
+        - .next/cache/
+  script:
+    - corepack enable
+    - |
+      export TMC_SERVER_URL="${TMC_SERVER_URL:-}"
+      export TOKEN_URL="${TOKEN_URL:-}"
+      export CATALOG_REPO_URLS="${CATALOG_REPO_URLS:-${CATALOG_REPO_URL:-https://github.com/wot-oss/example-catalog.git}}"
+      if [ -z "$TMC_SERVER_URL" ]; then
+        case "$CATALOG_REPO_URLS" in
+          *s3://*|*.s3.amazonaws.com*|*.s3.*.amazonaws.com*)
+            apt-get update
+            apt-get install -y --no-install-recommends awscli
+            ;;
+        esac
+        pnpm run catalogs-for-ui --token "$CI_JOB_TOKEN"
+      fi
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+    - |
+      BASE_PATH="$(node -p 'new URL(process.env.CI_PAGES_URL).pathname.replace(/\/+$/, "")')"
+      export BASE_PATH
+      pnpm run build
+    - test -s out/index.html
+  artifacts:
+    paths:
+      - out/
+
+deploy-pages:
+  stage: deploy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
+  needs:
+    - build
+  resource_group: pages
+  interruptible: false
+  environment:
+    name: gitlab-pages
+    url: $CI_PAGES_URL
+  script:
+    - test -s out/index.html
+  pages:
+    publish: out

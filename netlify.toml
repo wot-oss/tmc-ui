@@ -1,0 +1,41 @@
+[build]
+  publish = ".next"
+  # Restore cached catalog paths before syncing, then rename them for Netlify uploads.
+  command = '''
+pnpm run test:run &&
+if [ -z "$TMC_SERVER_URL" ]; then
+  mkdir -p public/catalog-repos &&
+  find public/catalog-repos -depth -type d \( -name _tmc -o -name _attachments \) -exec sh -c 'mv "$0" "${0%/_*}/.${0##*/_}"' {} \; &&
+  pnpm catalogs-for-ui &&
+  find public/catalog-repos -depth -type d \( -name .tmc -o -name .attachments \) -exec sh -c 'mv "$0" "${0%/.*}/_${0##*/.}"' {} \;
+fi &&
+pnpm build
+'''
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/catalog-repos/.tmc/*"
+  to = "/catalog-repos/_tmc/:splat"
+  status = 200
+  force = true
+
+# Placeholders match one segment each: <repo>/<author>/<manufacturer>/<mpn>[/<optional path>]
+[[redirects]]
+  from = "/catalog-repos/:repo/:a/:b/:c/.attachments/*"
+  to = "/catalog-repos/:repo/:a/:b/:c/_attachments/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/catalog-repos/:repo/:a/:b/:c/:d/.attachments/*"
+  to = "/catalog-repos/:repo/:a/:b/:c/:d/_attachments/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/catalog-repos/:repo/:a/:b/:c/:d/:e/.attachments/*"
+  to = "/catalog-repos/:repo/:a/:b/:c/:d/:e/_attachments/:splat"
+  status = 200
+  force = true

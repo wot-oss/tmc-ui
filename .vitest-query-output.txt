@@ -1,0 +1,576 @@
+
+ RUN  v4.1.11 C:/Users/bobur/Desktop/tmc/tmc-ui
+
+ Ô£ô tests/unit/apiData.test.ts (12 tests) 21ms
+ ÔØ» tests/integration/static/details.test.tsx (8 tests | 1 failed) 1281ms
+     ├ù shows the Thing Model overview and interactions 311ms
+     Ô£ô expands an interaction section 157ms
+     Ô£ô switches to another version 186ms
+     Ô£ô navigates back to the catalog 137ms
+     Ô£ô opens the Thing Model JSON 237ms
+     Ô£ô shares the current URL 169ms
+     Ô£ô reports an unknown Thing Model 74ms
+     Ô£ô redirects to the inventory because authentication is disabled 8ms
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Failed Tests 1 ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+
+ FAIL  tests/integration/static/details.test.tsx > details page in client mode > shows the Thing Model overview and interactions
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Properties\s*1/`
+
+Here are the accessible roles:
+
+  navigation:
+
+  Name "":
+  <nav
+    class="border-surface-panel-hover bg-surface-panel border-b"
+    data-headlessui-state=""
+  />
+
+  --------------------------------------------------
+  link:
+
+  Name "Things model CatalogThings model Catalog":
+  <a
+    class="flex shrink-0 items-center"
+    href="/"
+  />
+
+  Name "Dashboard":
+  <a
+    class="border-border-default text-text-secondary hover:bg-surface-panel-hover hover:text-text-primary before:border-focus-ring relative flex items-center justify-center border-b-[3px] px-4 py-1 text-sm font-medium before:pointer-events-none before:absolute before:inset-0 before:rounded-xs before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100"
+    href="/"
+  />
+
+  Name "Open image of Lightall in fullscreen":
+  <a
+    aria-label="Open image of Lightall in fullscreen"
+    class="bg-media focus-visible:outline-focus-ring relative block w-full cursor-pointer overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2"
+    href="/details/example-catalog-a32da3c49684~omnicorp~omnicorp~lightall~v2.0.1-20241008124326-8c75753996b3.tm.json/image"
+    title="View fullscreen"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  Name "More information":
+  <div
+    aria-disabled="false"
+    aria-label="More information"
+    class="cursor-pointer"
+    role="link"
+    tabindex="0"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "Things model Catalog":
+  <img
+    alt="Things model Catalog"
+    class="theme-dark-only h-14 w-auto"
+    src="/tm-catalog-logo-light.svg"
+  />
+
+  Name "Things model Catalog":
+  <img
+    alt="Things model Catalog"
+    class="theme-light-only h-14 w-auto"
+    src="/tm-catalog-logo.svg"
+  />
+
+  Name "Product image of Lightall":
+  <img
+    alt="Product image of Lightall"
+    class="aspect-square w-full object-contain p-6"
+    src="/catalog-repos/example-catalog-a32da3c49684/omnicorp/omnicorp/lightall/.attachments/lightall-v2.png"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Toggle theme":
+  <button
+    aria-label="Toggle theme"
+    class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabled:cursor-default disabled:opacity-50 px-3 py-2 text-sm border-border-interactive bg-transparent text-interactive-primary data-hover:not-data-[flashing]:border-border-interactive-hover data-hover:not-data-[flashing]:bg-surface-input-hover data-hover:not-data-[flashing]:text-interactive-hover data-[flashing]:border-border-interactive-pressed data-[flashing]:text-interactive-pressed border pr-4 pl-4"
+    data-headlessui-state=""
+    type="button"
+  />
+
+  Name "Back to catalog":
+  <button
+    class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabled:cursor-default disabled:opacity-50 px-2.5 py-1.5 text-xs border-transparent bg-transparent text-interactive-primary data-hover:not-data-[flashing]:bg-surface-input-hover data-hover:not-data-[flashing]:text-interactive-hover data-[flashing]:text-interactive-pressed text-interactive-primary hover:text-interactive-hover mb-2 px-0"
+    data-headlessui-state=""
+    type="button"
+  />
+
+  Name "Open TM JSON":
+  <button
+    class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabled:cursor-default disabled:opacity-50 px-2.5 py-1.5 text-xs border-border-interactive bg-transparent text-interactive-primary data-hover:not-data-[flashing]:border-border-interactive-hover data-hover:not-data-[flashing]:bg-surface-input-hover data-hover:not-data-[flashing]:text-interactive-hover data-[flashing]:border-border-interactive-pressed data-[flashing]:text-interactive-pressed justify-center gap-1.5 border"
+    data-headlessui-state=""
+    type="button"
+  />
+
+  Name "Share":
+  <button
+    class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabled:cursor-default disabled:opacity-50 px-2.5 py-1.5 text-xs border-border-interactive bg-transparent text-interactive-primary data-hover:not-data-[flashing]:border-border-interactive-hover data-hover:not-data-[flashing]:bg-surface-input-hover data-hover:not-data-[flashing]:text-interactive-hover data-[flashing]:border-border-interactive-pressed data-[flashing]:text-interactive-pressed justify-center gap-1.5 border"
+    data-headlessui-state=""
+    type="button"
+  />
+
+  Name "Current version":
+  <button
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    aria-label="Current version"
+    class="relative before:pointer-events-none before:absolute before:left-[-3px] before:top-[-3px] before:right-[-3px] before:bottom-[-3px] before:rounded-[4px] before:border before:border-focus-ring before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 hover:rounded-[2px]  hover:bg-surface-input-hover text-icon-brand text-sm font-normal not-italic block h-10 w-full px-3 pr-8"
+    id="currentVersion"
+    type="button"
+  />
+
+  Name "Sort Properties":
+  <button
+    aria-label="Sort Properties"
+    class="cursor-pointer rounded-md p-2 text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 td-viewer-accent-button h-9"
+    type="button"
+  />
+
+  Name "Sort Actions":
+  <button
+    aria-label="Sort Actions"
+    class="cursor-pointer rounded-md p-2 text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 td-viewer-accent-button h-9"
+    type="button"
+  />
+
+  Name "Sort Events":
+  <button
+    aria-label="Sort Events"
+    class="cursor-pointer rounded-md p-2 text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 td-viewer-accent-button h-9"
+    type="button"
+  />
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  <main
+    class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="border-border-subtle mb-8 border-b pb-6"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Lightall":
+  <h1
+    class="text-text-primary min-w-0 flex-1 text-3xl font-semibold wrap-break-word sm:text-4xl"
+  />
+
+  Name "Overview":
+  <h2
+    class="text-text-primary text-lg font-semibold"
+    id="overview-heading"
+  />
+
+  Name "Forms":
+  <h2
+    class="flex-grow p-1 text-2xl text-white"
+  />
+
+  Name "Links":
+  <h2
+    class="flex-grow p-1 text-2xl text-white"
+  />
+
+  Name "Properties":
+  <h2
+    class="flex-grow pr-1 text-2xl text-white"
+  />
+
+  Name "status":
+  <h3
+    class="flex-grow px-2"
+  />
+
+  Name "Forms":
+  <h4
+    class="text-lg font-bold text-white"
+  />
+
+  Name "Actions":
+  <h2
+    class="flex-grow pr-1 text-2xl text-white"
+  />
+
+  Name "toggle":
+  <h3
+    class="flex-grow px-2"
+  />
+
+  Name "Forms":
+  <h4
+    class="text-lg font-bold text-white"
+  />
+
+  Name "Events":
+  <h2
+    class="flex-grow pr-1 text-2xl text-white"
+  />
+
+  --------------------------------------------------
+  complementary:
+
+  Name "":
+  <aside
+    class="min-w-0"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Overview":
+  <section
+    aria-labelledby="overview-heading"
+  />
+
+  Name "Thing Model definition":
+  <section
+    aria-label="Thing Model definition"
+    class="mt-9 min-w-0"
+  />
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  Name "":
+  <dt
+    class="text-text-secondary text-xs font-medium"
+  />
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  <dd
+    class="text-text-primary mt-1 text-base font-medium wrap-break-word"
+  />
+
+  Name "":
+  <dd
+    class="text-text-primary mt-1 text-base font-medium wrap-break-word"
+  />
+
+  Name "":
+  <dd
+    class="text-text-primary mt-1 text-base font-medium wrap-break-word"
+  />
+
+  Name "":
+  <dd
+    class="text-text-primary mt-1 text-base font-medium wrap-break-word"
+  />
+
+  Name "":
+  <dd
+    class="text-text-primary mt-1 text-base font-medium wrap-break-word"
+  />
+
+  Name "":
+  <dd
+    class="text-text-primary mt-2 font-mono text-sm break-all"
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  <details
+    class="pt-8"
+  />
+
+  Name "":
+  <details
+    class="pt-8"
+  />
+
+  Name "":
+  <details
+    class="mb-2 rounded-lg transition-all  "
+    id="property-status"
+  />
+
+  Name "":
+  <details
+    class="mb-2 rounded-lg transition-all  "
+    id="action-toggle"
+  />
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Search through all Properties":
+  <input
+    aria-label="Search through all Properties"
+    autocomplete="on"
+    class="caret-gray h-9 place-self-center rounded-lg bg-gray-600 px-5 pr-10 text-sm text-white focus:outline-none"
+    placeholder="Search Properties"
+    type="search"
+  />
+
+  Name "Search through all Actions":
+  <input
+    aria-label="Search through all Actions"
+    autocomplete="on"
+    class="caret-gray h-9 place-self-center rounded-lg bg-gray-600 px-5 pr-10 text-sm text-white focus:outline-none"
+    placeholder="Search Actions"
+    type="search"
+  />
+
+  Name "Search through all Events":
+  <input
+    aria-label="Search through all Events"
+    autocomplete="on"
+    class="caret-gray h-9 place-self-center rounded-lg bg-gray-600 px-5 pr-10 text-sm text-white focus:outline-none"
+    placeholder="Search Events"
+    type="search"
+  />
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  <ul
+    class="list-disc pl-6 text-base text-gray-300"
+  />
+
+  Name "":
+  <ul
+    class="list-disc pl-6 text-base text-gray-300"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li />
+
+  Name "":
+  <li />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <nav
+      class="border-surface-panel-hover bg-surface-panel border-b"
+      data-headlessui-state=""
+    >
+      <div
+        class="mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <div
+          class="flex h-16 justify-between"
+        >
+          <div
+            class="flex w-full items-center justify-between gap-6"
+          >
+            <a
+              class="flex shrink-0 items-center"
+              href="/"
+            >
+              <img
+                alt="Things model Catalog"
+                class="theme-dark-only h-14 w-auto"
+                src="/tm-catalog-logo-light.svg"
+              />
+              <img
+                alt="Things model Catalog"
+                class="theme-light-only h-14 w-auto"
+                src="/tm-catalog-logo.svg"
+              />
+            </a>
+            <div
+              class="flex items-center gap-2"
+            >
+              <div
+                class="flex h-full sm:-my-px"
+              >
+                <a
+                  class="border-border-default text-text-secondary hover:bg-surface-panel-hover hover:text-text-primary before:border-focus-ring relative flex items-center justify-center border-b-[3px] px-4 py-1 text-sm font-medium before:pointer-events-none before:absolute before:inset-0 before:rounded-xs before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100"
+                  href="/"
+                >
+                  Dashboard
+                </a>
+              </div>
+              <button
+                aria-label="Toggle theme"
+                class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabled:cursor-default disabled:opacity-50 px-3 py-2 text-sm border-border-interactive bg-transparent text-interactive-primary data-hover:not-data-[flashing]:border-border-interactive-hover data-hover:not-data-[flashing]:bg-surface-input-hover data-hover:not-data-[flashing]:text-interactive-hover data-[flashing]:border-border-interactive-pressed data-[flashing]:text-interactive-pressed border pr-4 pl-4"
+                data-headlessui-state=""
+                type="button"
+              >
+                <span
+                  class="inline-flex items-center gap-1.5"
+                >
+                  <span
+                    class="theme-dark-only inline-flex items-center gap-1.5"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      data-slot="icon"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M10 2a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 2ZM10 15a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 15ZM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM15.657 5.404a.75.75 0 1 0-1.06-1.06l-1.061 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM6.464 14.596a.75.75 0 1 0-1.06-1.06l-1.06 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM18 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 18 10ZM5 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 10ZM14.596 15.657a.75.75 0 0 0 1.06-1.06l-1.06-1.061a.75.75 0 1 0-1.06 1.06l1.06 1.06ZM5.404 6.464a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 1 0-1.061 1.06l1.06 1.06Z"
+                      />
+                    </svg>
+                    <span>
+                      Light
+                    </span>
+                  </span>
+                  <span
+                    class="theme-light-only items-center gap-1.5"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      data-slot="icon"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        clip-rule="evenodd"
+                        d="M7.455 2.004a.75.75 0 0 1 .26.77 7 7 0 0 0 9.958 7.967.75.75 0 0 1 1.067.853A8.5 8.5 0 1 1 6.647 1.921a.75.75 0 0 1 .808.083Z"
+                        fill-rule="evenodd"
+                      />
+                    </svg>
+                    <span>
+                      Dark
+                    </span>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div
+      class="bg-surface-canvas min-h-dvh"
+    >
+      <main
+        class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8"
+      >
+        <header
+          class="border-border-subtle mb-8 border-b pb-6"
+        >
+          <button
+            class="before:border-focus-ring relative inline-flex cursor-pointer items-center gap-1 rounded-xs border font-medium before:pointer-events-none before:absolute before:-top-0.75 before:-right-0.75 before:-bottom-0.75 before:-left-0.75 before:rounded-sm before:border before:opacity-0 before:content-[''] focus-visible:outline-none focus-visible:before:opacity-100 disabl...
+ ÔØ» Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ÔØ» node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ÔØ» node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ÔØ» node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ÔØ» tests/integration/static/details.test.tsx:34:19
+     32|     expect(value('Latest version')).toBe('2.0.1');
+     33|     expect(value('Last changed')).toContain('2024');
+     34|     expect(screen.getByRole('button', { name: /Properties\s*1/ })).toBÔÇª
+       |                   ^
+     35|     expect(screen.getByRole('button', { name: /Actions\s*1/ })).toBeInÔÇª
+     36|     expect(screen.queryByRole('button', { name: /Events/ })).toBeNull(ÔÇª
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/1]ÔÄ»
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  12:30:43
+   Duration  4.71s (transform 679ms, setup 737ms, import 1.82s, tests 1.30s, environment 2.30s)
+
+

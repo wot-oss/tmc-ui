@@ -1,0 +1,23 @@
+# Template for catalog repositories: builds the TMC UI for this catalog and deploys it to GitLab Pages.
+# Copy to .gitlab-ci.yml in the catalog (or include it from an existing pipeline).
+# The build script is downloaded on every run, so this file does not need to be updated.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+variables:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+pages:
+  image: node:24.21.0-bookworm
+  script:
+    - corepack enable
+    - curl -fsSL "https://raw.githubusercontent.com/wot-oss/tmc-ui/main/ci-cd/ui-for-catalog/ui-for-catalog.ts" -o /tmp/ui-for-catalog.mts
+    - |
+      BASE_PATH="$(node -p 'new URL(process.env.CI_PAGES_URL).pathname.replace(/\/+$/, "")')"
+      export BASE_PATH
+      node /tmp/ui-for-catalog.mts
+    - test -s tmc-ui/out/index.html
+  pages:
+    publish: tmc-ui/out

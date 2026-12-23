@@ -1,275 +1,210 @@
-# TMC User Interface
+# TMC UI
 
-TMC UI is an open-source web interface for browsing Thing Models (TMs) managed by a [Thing Model Catalog (TMC)](https://github.com/wot-oss/tmc). It supports read-only catalog operations; it is not a browser replacement for the TMC CLI.
+Web interface for browsing W3C Web of Things **Thing Models (TMs)** managed by a [Thing Model Catalog (TMC)](https://github.com/wot-oss/tmc). It can run against a live TMC server or entirely from catalog files bundled with the app.
 
-This guide is organized for three types of users:
+## Features
 
-1. [Application user](#1-application-user): run TMC UI locally against a TMC backend.
-2. [DevOps user](#2-devops-user): deploy TMC UI without changing its source code.
-3. [Developer](#3-developer): change, test, or extend the application.
+- **Inventory** (`/`): grid or list view of the inventory with search and filters.
+- **Details** (`/details/[id]`): overview of the TM content, version control and sharing.
+- **API authentication** (`/settings`): OAuth2 client-credentials login when a token endpoint is configured.
+- **Light/dark theme**; theme, view and page size are remembered in `localStorage`.
 
-## 1. Application user
+## Tech stack
 
-Use this path when you want to run the UI against an existing TMC backend, with or without authentication.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Headless UI, Heroicons, Prism.js. Requires Node.js >= 22.20.0 and pnpm 12.18.0.
 
-### Prerequisites
+## Deployment modes
 
-- Git
-- Node.js 22.20.0 or later
-- Yarn 1.22.22
-- A running [TMC instance](https://github.com/wot-oss/tmc) with at least one configured [Thing Model catalog](https://github.com/wot-oss/example-catalog)
+Three independent switches, all set through environment variables, define how the app behaves:
 
-### Clone and start
+| Switch           | Unset                                       | Set                                                |
+| ---------------- | ------------------------------------------- | -------------------------------------------------- |
+| `IS_STATIC`      | Static export to `out/` (default, `true`)   | `false`: Next.js Node server (`next start`)        |
+| `TMC_SERVER_URL` | **Client mode**: data from bundled catalogs | **Server mode**: data from the TMC server REST API |
+| `TOKEN_URL`      | No authentication                           | Authentication enabled (server mode only)          |
 
-Clone this repository:
+<a href="public/deployment-type.svg" target="_blank"><img src="public/deployment-type.svg" alt="Deployment type selection" width="200"></a>
 
-```sh
-git clone https://github.com/wot-oss/tmc-ui.git
-cd tmc-ui
-```
+_Click the diagram to open it full size._
 
-Rename a `example.env` file in the repository root to `.env` or create a new `.env` file with your TMC deployment values.
+### Client mode (no `TMC_SERVER_URL`)
 
-#### Backend without authentication
+- Catalogs are downloaded into `public/catalog-repos/` and served as static files.
+- The browser loads the merged index `public/catalog-repos/.tmc/tm-catalog.toc.json` once. Search, filters and pagination run client-side on top of it.
+- Filter options come from the `.txt` lists in `.tmc/` (e.g. `tmnames.txt`, `manufacturers.txt`).
+- Authentication is never active in this mode.
 
-```dotenv
-SERVER_AVAILABLE=true
-VITE_SERVER_URL=https://example.com:8080
-LOCAL=true
-```
+### Server mode (`TMC_SERVER_URL` set)
 
-#### Backend with authentication
+- Search, filters and pagination are delegated to the TMC server. When search and filters are combined, both results are fetched and intersected in the browser.
+- Endpoints used: `GET /inventory` (`page`, `pageSize`, `search`, `repo`, `filter.author`, `filter.manufacturer`, `filter.protocol`, `filter.changedSince`), `/inventory/.tmName/{tmName}`, `/thing-models/{id}`, `/authors`, `/manufacturers`, `/repos`.
+- In development, requests go through a same-origin proxy (`/__tmc_api__`). In production the browser calls `TMC_SERVER_URL` directly, so the server must allow CORS for the UI origin.
 
-TMC UI uses the OAuth 2.0 client credentials flow when `VITE_TOKEN_URL` is configured.
+### Authentication (`TMC_SERVER_URL` and `TOKEN_URL` set)
 
-```dotenv
-SERVER_AVAILABLE=true
-VITE_SERVER_URL=http://localhost:8080
-VITE_TOKEN_URL=https://auth.example.local/oauth/token
-LOCAL=true
-```
+- `AuthenticationGuard` blocks the app with a credentials form until a token is obtained.
+- Client ID and secret are exchanged at `TOKEN_URL` using the OAuth2 `client_credentials` grant (HTTP Basic). The token is sent as `Authorization: Bearer ...` and refreshed on expiry.
+- Credentials are kept in `sessionStorage` (per browser tab) and can be changed under **API Authentication** (`/settings`).
+- The token endpoint is called from the browser and must allow CORS.
 
-Install the dependencies, prepare the deployment, and start the development server:
+### Static export (`IS_STATIC=true`, default)
 
-```sh
-yarn install
-sh deploy.sh
-yarn dev
-```
+`IS_STATIC` is `'true'` by default: unless it is explicitly set to `false`, the build is a static export.
 
-Open the URL printed by Vite. When authentication is enabled, enter the client ID and client secret on the setup screen. Credentials are stored only for the current browser tab, and the access token is kept in memory.
+- `next build` writes a fully static site to `out/` (trailing slashes, unoptimized images).
+- Detail pages are pre-generated for every TM version known at build time: from the local merged index in client mode, or from the TMC server in server mode. New TMs need a rebuild to get a detail page.
+- With authentication enabled, the build needs `CLIENT_ID` and `CLIENT_SECRET` to read the inventory. They are used only at build time; users still log in through the form at runtime.
+- Detail IDs in URLs are base64url-encoded (URI-encoded in non-static builds).
 
-`LOCAL=true` enables the Vite development proxy. Omit it when the deployed UI can contact `VITE_SERVER_URL` directly and the backend allows requests from the UI origin.
+## Environment variables
 
-## 2. DevOps user
+Read from `.env` (see `.env.example`) at **build time** and inlined into the bundle: changing them requires a rebuild. Everything except `CLIENT_ID`/`CLIENT_SECRET` is public. Do not put secrets in the other variables.
 
-Use this path to deploy TMC UI by configuration only. The same scripts support a backend deployment and two static deployment layouts.
+| Variable                     | Description                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| `TMC_SERVER_URL`             | Base URL of the TMC server. Enables server mode; client mode when unset.                            |
+| `TOKEN_URL`                  | OAuth2 token endpoint. Enables authentication in server mode.                                       |
+| `IS_STATIC`                  | `true` (default) builds a static export; `false` builds for a Node server (`next start`).           |
+| `BASE_PATH`                  | Sub-path the app is served from (e.g. `/tmc-ui`).                                                   |
+| `CATALOG_REPO_URLS`          | Comma-separated catalog sources for `pnpm catalogs:download` (Git or S3 URLs).                      |
+| `CLIENT_ID`, `CLIENT_SECRET` | Build-time credentials for static export with authentication.                                       |
+| `CREDENTIALS_SETUP_MESSAGE`  | Help text shown on the credentials form. Defaults to a generic message.                             |
+| `EDITDOR_URL`                | EdiTDor instance for "Open with". Default: `https://eclipse-editdor.github.io/editdor/`.            |
+| `PLAYGROUND_URL`             | TD Playground instance for "Open with". Default: `https://playground.thingweb.io/`.                 |
+| `DEBUG`                      | `true` enables verbose console logging.                                                             |
+| `API_BASE`                   | Derived, not set manually: `/__tmc_api__` in development with a server, otherwise `TMC_SERVER_URL`. |
 
-### Deployment patterns
+Legacy names are still accepted: `VITE_SERVER_URL`, `VITE_TOKEN_URL`, `VITE_EDITDOR_URL`, `VITE_PLAYGROUND_URL`, `VITE_SETUP_CREDENTIALS_MESSAGE`, `CATALOG_REPO_URL`.
 
-| Pattern | Configuration | TM source |
-| --- | --- | --- |
-| Backend | `SERVER_AVAILABLE=true` | A running TMC API at `VITE_SERVER_URL` |
-| Static, separate repositories | `SERVER_AVAILABLE=false`, with `APP_REPO_URL` and `CATALOG_REPO_URL` | Catalog cloned into `public/` during deployment |
-| Static, combined repository | `SERVER_AVAILABLE=false`, with catalog files already under `public/` | Catalog shipped with the UI repository |
+`CREDENTIALS_SETUP_MESSAGE` replaces the underlined text on the credentials form:
 
-Static deployments do not support backend-only features such as server-side filtering or free text search.
+<img src="public/credentials_setup_message.png" alt="Where CREDENTIALS_SETUP_MESSAGE appears on the credentials form" width="400">
 
-### Environment variables
-
-Create `.env` in the deployment working directory. Values are read by `deploy.sh` and Vite.
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `SERVER_AVAILABLE` | Yes | `false` | Selects backend (`true`) or static (`false`) mode. Only these two values are supported. |
-| `VITE_SERVER_URL` | Yes when server available | `http://localhost:8080` for API requests | TMC API base URL. |
-| `VITE_TOKEN_URL` | Yes when server available with auth. | None | OAuth 2.0 token endpoint. Its presence enables the client credentials screen. |
-| `APP_REPO_URL` | Yes when the working directory has no UI source | `https://github.com/wot-oss/tmc-ui.git` | Repository containing `package.json` and `src/`. |
-| `CATALOG_REPO_URL` | Yes in static deployment with separate catalog repository | `https://github.com/wot-oss/example-catalog.git` | Repository containing the static catalog. |
-| `LOCAL` | No | `false` | Uses the Vite API proxy when set to `true`. |
-| `VITE_EDITDOR_URL` | No | `https://eclipse-editdor.github.io/editdor/` | Target for the **Open with EdiTDor** action. |
-| `VITE_PLAYGROUND_URL` | No | `https://playground.thingweb.io/` | Target for the **Open with TD Playground** action. |
-| `VITE_SETUP_CREDENTIALS_MESSAGE` | No | Empty | Operator guidance shown on the credentials screen. |
-
-Example backend deployment:
-
-```dotenv
-SERVER_AVAILABLE=true
-VITE_SERVER_URL=https://tmc.example.com
-VITE_TOKEN_URL=https://auth.example.com/oauth/token
-VITE_SETUP_CREDENTIALS_MESSAGE=Contact the platform team to request access.
-```
-
-Example static deployment with separate repositories:
-
-```dotenv
-APP_REPO_URL=https://github.com/wot-oss/tmc-ui.git
-CATALOG_REPO_URL=https://github.com/your-org/your-catalog.git
-SERVER_AVAILABLE=false
-```
-
-### Deployment scripts
-
-Run the complete preparation flow with:
+## Getting started
 
 ```sh
-sh deploy.sh
+pnpm install
+cp .env.example .env   # then adjust, see below
 ```
 
-The script:
+| Goal                  | `.env`                                                             | Commands                                  |
+| --------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
+| Client mode           | `CATALOG_REPO_URLS=https://github.com/wot-oss/example-catalog.git` | `pnpm catalogs:download` then `pnpm dev`  |
+| Server mode           | `TMC_SERVER_URL=http://localhost:8080`                             | `pnpm dev`                                |
+| Server mode with auth | additionally `TOKEN_URL=...`                                       | `pnpm dev`                                |
+| Production (Node)     | additionally `IS_STATIC=false`                                     | `pnpm build` then `pnpm start`            |
+| Production (static)   | any of the above (`IS_STATIC` defaults to `true`)                  | `pnpm build`, then host the `out/` folder |
 
-1. Loads `.env`, or applies the defaults listed above.
-2. Fetches `APP_REPO_URL` when `package.json` or `src/` is missing from the working directory.
-3. Verifies that `public/` exists.
-4. In static mode, fetches `CATALOG_REPO_URL` unless `public/.tmc/` already exists.
-5. Validates the required static catalog files.
+The dev server runs on <http://localhost:5173>, `pnpm start` on <http://localhost:3000>.
 
-The scripts under `ci-cd/` can also be used independently:
+### Downloading catalogs
 
-- `ci-cd/fetchRepository.sh <repository-url> <destination>` performs a shallow clone and removes repository metadata before the files are copied into the deployment workspace.
-- `ci-cd/validateRequiredFiles.sh <catalog-directory>` validates the static catalog contract.
+`pnpm catalogs:download` (`ci-cd/catalog-for-ui.ts`) synchronizes `public/catalog-repos/` with `CATALOG_REPO_URLS`:
 
-For a complete local setup that checks Node.js and Yarn, prepares the deployment, installs dependencies, builds, and starts Vite preview, run:
+1. Removes catalog folders that are no longer configured.
+2. Clones missing catalogs (`git clone --depth 1`) or updates existing ones (`git pull --ff-only`); S3 sources (`s3://bucket/prefix` or S3 HTTPS URLs) use `aws s3 sync`.
+3. Merges every catalog's `.tmc/` metadata into `public/catalog-repos/.tmc/`, tagging each TM with its repository so it can be filtered.
+
+Each catalog lands in `<name>-<hash>/` and must contain `.tmc/tm-catalog.toc.json`. A token for private repositories can be passed with `pnpm catalogs:download --token <token>` or `CI_JOB_TOKEN`.
+
+### Building the UI from a catalog
+
+`ci-cd/ui-for-catalog/ui-for-catalog.ts` is the reverse of the downloader: it is run from the root of a catalog repository and builds a UI for that catalog. It only uses Node.js built-ins, so the single file can be copied or downloaded into the catalog. It requires Git, pnpm and Node.js >= 22.20.0.
 
 ```sh
-sh setup-local.sh
+node --experimental-strip-types ui-for-catalog.ts
 ```
 
-### Static catalog contract
+1. Clones tmc-ui into `<catalog>/tmc-ui` (`git clone --depth 1`), or updates an existing clone (`git fetch --depth 1` and a detached checkout).
+2. Replaces the content of `tmc-ui/public/catalog-repos/` with a copy of the catalog in `<catalog folder name>/`, skipping `tmc-ui`, `.git` and `node_modules`.
+3. Builds the merged index in `tmc-ui/public/catalog-repos/.tmc/`.
+4. Runs `pnpm install --frozen-lockfile` and `pnpm run build` in the clone.
 
-A static catalog repository must contain `.tmc/` at its root with these files:
+The catalog must contain `.tmc/tm-catalog.toc.json`. Add `tmc-ui/` to the catalog's `.gitignore` so the clone is not committed.
 
-```text
-.tmc/
-|-- manufacturers.txt
-|-- mpns.txt
-|-- protocols.txt
-|-- tm-catalog.toc.json
-`-- tmnames.txt
+| Variable          | Description                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `TMC_UI_REPO_URL` | Git URL of the tmc-ui repository to clone. Default: `https://github.com/wot-oss/tmc-ui.git`.                                 |
+| `TMC_UI_REF`      | Branch or tag to clone or update to. Default: the repository's default branch.                                               |
+| `IS_STATIC`       | Defaults to `true` in this script, so the build is a static export in `tmc-ui/out/`. Set to `false` for a Node server build. |
+
+These are read from the shell environment, not from `.env`. The other [environment variables](#environment-variables), such as `BASE_PATH`, are passed through to the build; leave `TMC_SERVER_URL` unset so the UI runs in client mode.
+
+#### CI templates for catalog owners
+
+`ci-cd/ui-for-catalog/templates/` contains pipelines that a catalog owner copies once into the catalog repository. They download `ui-for-catalog.ts` on every run, so the catalog always builds with the latest script and UI, and deploy `tmc-ui/out/` to Pages.
+
+| Platform | Template                                             | Copy to                        |
+| -------- | ---------------------------------------------------- | ------------------------------ |
+| GitHub   | `ci-cd/ui-for-catalog/templates/github-workflow.yml` | `.github/workflows/tmc-ui.yml` |
+| GitLab   | `ci-cd/ui-for-catalog/templates/gitlab-ci.yml`       | `.gitlab-ci.yml`               |
+
+## Scripts
+
+| Script                                                 | Purpose                                |
+| ------------------------------------------------------ | -------------------------------------- |
+| `pnpm dev`                                             | Development server on port 5173        |
+| `pnpm build` / `pnpm start`                            | Production build / serve               |
+| `pnpm catalogs:download`                               | Download and merge catalogs            |
+| `ci-cd/ui-for-catalog/ui-for-catalog.ts`               | Build the UI from inside a catalog     |
+| `pnpm format` / `pnpm format:check`                    | Prettier write / check                 |
+| `pnpm test`                                            | Vitest in watch mode                   |
+| `pnpm test:run`, `pnpm test:coverage`                  | All Vitest suites once / with coverage |
+| `pnpm test:unit`, `test:component`, `test:integration` | A single Vitest suite                  |
+| `pnpm test:e2e`, `test:e2e:static`, `test:e2e:server`  | Playwright end-to-end suites           |
+| `pnpm test:all`                                        | Vitest with coverage, then Playwright  |
+| `pnpm clean`                                           | Reinstall dependencies and rebuild     |
+
+## Testing
+
+| Level       | Location             | Tooling                        | Scope                                                                                                       |
+| ----------- | -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Unit        | `tests/unit/`        | Vitest                         | Utilities and services (`lib/`), with `fetch` stubbed                                                       |
+| Component   | `tests/component/`   | Vitest, Testing Library, jsdom | Single components and hooks                                                                                 |
+| Integration | `tests/integration/` | Vitest, Testing Library, jsdom | Whole pages inside the app providers, per deployment mode: `static`, `backend-no-auth`, `backend-with-auth` |
+| End-to-end  | `tests/e2e/`         | Playwright (Chromium, Firefox) | The production build in a real browser                                                                      |
+
+The TMC server and the token endpoint are never contacted: `tests/fixtures/tmcServer.ts` fakes them, behind `fetch` in Vitest and at the network layer in Playwright.
+
+The end-to-end suites build the app themselves (this overwrites `.next/` and `out/`) and need the browsers once: `pnpm test:e2e:install`.
+
+- `pnpm test:e2e:static`: client mode as a static export below the base path `/tmc-ui`, served from `out/`. It uses the catalogs in `public/catalog-repos/` (run `pnpm catalogs-for-ui` first) and derives its expectations from that catalog.
+- `pnpm test:e2e:server`: server mode with authentication on the Node server (`next start`).
+
+Reports are written to `coverage/`, `playwright-report/` and, in CI, `reports/` (JUnit).
+
+## Project structure
+
+```
+app/                    Routes and UI (App Router)
+  page.tsx              Inventory page
+  details/[id]/         Details page of a TM
+  settings/             API credentials page
+  _components/          React.js components
+lib/
+  services/             apiData (TMC server), localData (bundled catalogs), auth (token)
+  hooks/                Inventory state: data controls, filters, search, pagination
+  utils/                Constants, storage, ID encoding, debug
+ci-cd/                  Catalog downloader (catalog-for-ui) and UI builder for catalogs (ui-for-catalog)
+tests/                  Unit, component, integration and end-to-end tests (see Testing)
+public/catalog-repos/   Downloaded catalogs and merged .tmc index (client mode)
+next.config.ts          Env mapping, static export, dev API proxy
 ```
 
-The deployment fails when any required file is missing.
+State is provided by two contexts in `app/layout.tsx`: `AuthenticationGuard` (token, credentials) wrapping `InventoryProvider` (inventory, filters, search, pagination).
 
-### CI/CD
+## CI/CD
 
-The repository provides these GitHub Actions workflows:
+GitHub Actions in `.github/workflows/`:
 
-- `.github/workflows/deploy-gh-pages.yml` prepares and publishes the application for GitHub Pages.
-- `.github/workflows/integration-tests.yml` runs deployment-mode integration tests.
-- `.github/workflows/code-format.yml` checks source formatting.
+- `deploy-gh-pages.yml`: static build (`IS_STATIC=true`) deployed to GitHub Pages. Configured through repository variables `TMC_SERVER_URL`, `TOKEN_URL`, `CATALOG_REPO_URLS`; catalogs are downloaded when no server is set. Deployments run `tests.yml` first and are skipped when it fails.
+- `code-format.yml`: Prettier check on pull requests.
+- `tests.yml`: Vitest with coverage and both Playwright suites, on pull requests and before deployments.
 
-For GitHub Pages, configure the `github-pages` environment under **Settings > Environments > github-pages** and select the branch that may deploy. See the [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+GitLab CI (`.gitlab-ci.yml`) runs the same suites in its `test` stage (`vitest`, `e2e`) before `build` and `deploy`.
 
-For GitLab Pages, call `deploy.sh` from `.gitlab-ci.yml`. Keep `ci-cd/fetchRepository.sh` and `ci-cd/validateRequiredFiles.sh` available at the paths expected by the deployment script.
-
-<img src="ci-cd/deploy_doc.drawio.png" alt="Deploy workflow" width="800" />
-
-## 3. Developer
-
-Use this section when changing application behavior or contributing to the codebase.
-
-### Development commands
-
-```sh
-yarn install          # Install dependencies
-yarn dev              # Start the Vite development server
-yarn build            # Create a production build
-yarn test             # Run Vitest in watch mode
-yarn test:coverage    # Run all tests with coverage
-yarn format           # Format the repository
-yarn format:check     # Check formatting without modifying files
-```
-
-The test suite is under `src/__tests__/`. Deployment tests cover the three supported patterns:
-
-- `deployments/backend-no-auth/`
-- `deployments/backend-with-auth/`
-- `deployments/static/`
-
-Tests use Vitest, jsdom, and React Testing Library. Shared test setup is in `src/__tests__/setup.ts`, and deployment helpers are in `src/__tests__/deployments/helpers.tsx`.
-
-### Deployment selection
-
-Vite reads the environment and defines the deployment mode consumed by the React application:
-
-- `SERVER_AVAILABLE`: load inventory, filters, and Thing Models from the TMC API.
-- `TYPE_TMC-UI-CATALOG`: load a static catalog fetched from a separate repository.
-- `TYPE_CATALOG-TMC-UI`: load static catalog files already included with the UI.
-
-Keep changes compatible with all three modes. Backend behavior lives in `src/services/apiData.ts`; static-file behavior lives in `src/services/localData.ts`.
-
-### Authentication flow
-
-Authentication is enabled only when backend mode, `VITE_SERVER_URL`, and `VITE_TOKEN_URL` are all configured.
-
-1. `src/App.tsx` decides whether credentials are required and blocks catalog routes until validation succeeds.
-2. `src/services/auth.ts` requests a token with the OAuth 2.0 client credentials grant.
-3. `src/hooks/useClientCredentialsToken.ts` owns in-memory token state and expiry handling.
-4. `src/context/AuthContext.tsx` exposes the authorization header and authentication state to the application.
-5. Credentials use `sessionStorage`; the access token is never persisted in browser storage.
-
-The Settings page allows credentials to be reviewed and replaced during the session. Stored credentials are revalidated at startup, and failed validation returns the user to the setup form.
-
-### `postMessage` integration
-
-The **Open with** action in `src/components/DialogAction.tsx` opens EdiTDor or TD Playground and waits for the target application to announce that it is ready.
-
-The receiving application sends this message to its opener:
-
-```js
-window.opener?.postMessage({ type: 'APPLICATION_READY' }, '<tmc-ui-origin>');
-```
-
-TMC UI validates both `event.origin` and `event.source`, then sends:
-
-```js
-{
-  type: 'LOAD_TD',
-  description: '<thing-title-or-id>',
-  payload: '<formatted-thing-description-json>'
-}
-```
-
-The receiving application must parse `payload` as JSON. TMC UI uses the configured application's origin as the `postMessage` target and marks the action as failed if the ready message is not received within 10 seconds.
-
-### Codebase structure
-
-```text
-src/
-├── alerts/       Success and error feedback
-├── components/   Reusable application and base UI components
-├── context/      Authentication and filter providers
-├── hooks/        Context access, token lifecycle, filters, and image loading
-├── pages/        Route-level screens and data-loading layouts
-├── services/     Backend API, static catalog, and authentication clients
-├── utils/        Constants, string helpers, theme state, and shared utilities
-└── __tests__/    Unit and deployment-mode tests
-```
-
-Service responsibilities:
-
-- `apiData.ts` builds backend inventory queries and fetches inventory and Thing Models.
-- `localData.ts` loads inventory, filters, and Thing Models from static files.
-- `auth.ts` performs token requests and normalizes token expiry.
-
-Context responsibilities:
-
-- `AuthContext` exposes token state, the authorization header, and the active API base URL. Components access it through `useAuth`.
-- `FilterContext` loads filter values from either the backend or static files and exposes them through `useFilters`.
-- Shared context types and context objects are declared in `src/context/index.ts`.
-
-### Theme architecture
-
-Theme colors are defined as hexadecimal CSS custom properties in `src/theme.css`:
-
-- Shared values are declared in `:root`.
-- Dark defaults are declared in `:root, html.dark`.
-- Light overrides are declared in `html.light`.
-
-`tailwind.config.cjs` maps semantic Tailwind tokens directly to those variables. For example, `bg-surface-panel`, `text-text-primary`, and `border-border-default` resolve to `--color-surface-panel`, `--color-text-primary`, and `--color-border-default`. Add or change colors in `src/theme.css`, and update the Tailwind mapping only when introducing a new semantic token.
-
-Runtime theme state is managed by `src/utils/theme.ts` and initialized from `src/main.jsx`.
+Netlify (`netlify.toml`) runs the Vitest suites before the build; a failing test fails the deploy. The Playwright suites are not run on Netlify.
 
 ## License
 
-See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE)
